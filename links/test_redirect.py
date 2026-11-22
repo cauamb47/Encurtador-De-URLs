@@ -61,3 +61,13 @@ def test_redirect_works_when_queue_is_down(link):
     with patch("links.views.register_click.delay", side_effect=Exception("broker offline")):
         response = APIClient().get(f"/{link.code}/")
     assert response.status_code == 302
+
+@pytest.mark.django_db
+def test_register_click_task_saves_click(link):
+    # Chamar a tarefa diretamente executa o código na hora, sem precisar do worker
+    chrome_ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
+    register_click(link.id, "127.0.0.1", chrome_ua, "")
+    click = Click.objects.get()
+    assert click.link == link
+    assert click.ip_address == "127.0.0.1"
+    assert click.browser == "Chrome"

@@ -64,3 +64,38 @@ def redirect_to_original(request, code):
         logger.exception("Falha ao enfileirar o clique do link %s", code)
 
     return redirect(data["url"])
+
+
+class LinkStatsView(APIView):
+    def get(self, request, code):
+        # Filtrar por owner garante que só o dono vê as estatísticas.
+        # Link de outra pessoa dá 404, e não 403, para não revelar que ele existe.
+        link = get_object_or_404(Link, code=code, owner=request.user)
+        clicks = link.clicks.all()
+
+        per_day = (
+            clicks.annotate(day=TruncDate("clicked_at"))
+            .values("day")
+            .annotate(total=Count("id"))
+            .order_by("day")
+        )
+
+        # Cliques por navegador, do mais usado para o menos usado
+        per_browser = (
+            clicks.values("browser")
+            .annotate(total=Count("id"))
+            .order_by("-total", "browser")
+        )
+
+        return Response(
+            {
+                "code": link.code,
+                "original_url": link.original_url,
+                "total_clicks": clicks.count(),
+                "clicks_per_day": [{"day": r["day"], "total": r["total"]} for r in per_day],
+                "browsers": [
+                    {"browser": r["browser"] or "Desconhecido", "total": r["total"]}
+                    for r in per_browser
+                ],
+            }
+        )
