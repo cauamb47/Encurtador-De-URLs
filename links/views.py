@@ -1,6 +1,8 @@
 import logging
 import time
+from drf_spectacular.utils import extend_schema
 
+from .serializers import LinkSerializer, LinkStatsSerializer
 from django.core.cache import cache
 from django.db.models import Count
 from django.db.models.functions import TruncDate
@@ -67,6 +69,7 @@ def redirect_to_original(request, code):
 
 
 class LinkStatsView(APIView):
+    @extend_schema(responses=LinkStatsSerializer)  # só para a documentação do Swagger
     def get(self, request, code):
         # Filtrar por owner garante que só o dono vê as estatísticas.
         # Link de outra pessoa dá 404, e não 403, para não revelar que ele existe.

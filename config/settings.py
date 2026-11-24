@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "links",
     "accounts",
+    "drf_spectacular",
 ]
 
 MIDDLEWARE = [
@@ -136,6 +137,18 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    # Gera a documentação OpenAPI (Swagger) a partir das views
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Rate limiting: anônimos são contados por IP, logados pelo id do usuário
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "20/min",
+        "user": "60/min",
+        "auth": "5/min",  # limite mais rígido para cadastro e login
+    },
 }
 
 SIMPLE_JWT = {
@@ -154,3 +167,12 @@ CACHES = {
 
 # Fila do Celery: o Redis guarda as tarefas até o worker executá-las
 CELERY_BROKER_URL = env("REDIS_URL")
+
+
+# Informações que aparecem no topo da documentação
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Encurtador de URLs API",
+    "DESCRIPTION": "API para encurtar links, com autenticação JWT, cache em Redis e estatísticas de cliques.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+}

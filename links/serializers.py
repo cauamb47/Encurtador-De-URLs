@@ -15,3 +15,21 @@ class LinkSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         path = f"/{obj.code}/"
         return request.build_absolute_uri(path) if request else path
+
+
+# Serializers usados só para documentar a resposta do endpoint de estatísticas
+class DayClicksSerializer(serializers.Serializer):
+    day = serializers.DateField()
+    total = serializers.IntegerField()
+
+class BrowserClicksSerializer(serializers.Serializer):
+    browser = serializers.CharField()
+    total = serializers.IntegerField()
+
+
+class LinkStatsSerializer(serializers.Serializer):
+    code = serializers.CharField()
+    original_url = serializers.URLField()
+    total_clicks = serializers.IntegerField()
+    clicks_per_day = DayClicksSerializer(many=True)
+    browsers = BrowserClicksSerializer(many=True)

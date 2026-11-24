@@ -8,3 +8,5 @@ redis
 gunicorn
 pytest
 pytest-django
+drf-spectacular
+pytest-cov
