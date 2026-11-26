@@ -36,3 +36,14 @@ def test_login_returns_tokens(django_user_model):
     )
     assert response.status_code == 200
     assert "access" in response.data and "refresh" in response.data
+
+
+@pytest.mark.django_db
+def test_login_is_rate_limited():
+    # O limite do escopo "auth" é 5/min: as 5 primeiras tentativas passam (401, senha errada)
+    # e a 6ª já é barrada com 429
+    client = APIClient()
+    payload = {"username": "ninguem", "password": "errada"}
+    for _ in range(5):
+        assert client.post("/api/auth/token/", payload, format="json").status_code == 401
+    assert client.post("/api/auth/token/", payload, format="json").status_code == 429
